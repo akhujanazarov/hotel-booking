@@ -1,9 +1,78 @@
+using HotelBooking.Api;
+using Microsoft.EntityFrameworkCore;
+using StackExchange.Redis;
+using Npgsql;
 using HotelBooking.Rooms;
 using HotelBooking.Rooms.Internal;
 using HotelBooking.Reservations;
 using HotelBooking.Reservations.Internal;
 using HotelBooking.Notifications.Internal;
 using HotelBooking.Payments.Internal;
+// P07/P08: the web composition root. Demo modes continue to use in-memory adapters.
+if (!args.Any(a => a is "--demo" or "--race" or "--verify"))
+{
+    // The artificial blocking delay must not serialize the lab's HTTP requests through
+    // thread-pool starvation; otherwise the race can be hidden rather than repaired.
+    if (int.TryParse(Environment.GetEnvironmentVariable("HOTEL_SLOW_STEP"), out var labDelay) && labDelay > 0)
+    {
+        ThreadPool.GetMinThreads(out var workers, out var io);
+        ThreadPool.SetMinThreads(Math.Max(workers, 16), io);
+    }
+    var builder = WebApplication.CreateBuilder(args);
+    var connection = Environment.GetEnvironmentVariable("HOTEL_DB_CONNECTION")
+        ?? $"Host=localhost;Port={Environment.GetEnvironmentVariable("HOTEL_DB_PORT") ?? "5432"};Database=hotel;Username=hotel;Password=hotel";
+    builder.Services.AddDbContextFactory<RoomsDb>(o => o.UseNpgsql(connection));
+    builder.Services.AddDbContextFactory<ReservationsDb>(o => o.UseNpgsql(connection));
+    var app = builder.Build();
+    var catalog = new PostgresRoomCatalog(app.Services.GetRequiredService<IDbContextFactory<RoomsDb>>());
+    var apiRooms = catalog.All();
+    var databases = app.Services.GetRequiredService<IDbContextFactory<ReservationsDb>>();
+    var sender = new EmailNotificationSender();
+    var stats = new Stats();
+    ConnectionMultiplexer? redis = null;
+    AvailabilityCache? cache = null;
+    if (Environment.GetEnvironmentVariable("HOTEL_CACHE") != "0")
+    {
+        redis = ConnectionMultiplexer.Connect(Environment.GetEnvironmentVariable("HOTEL_REDIS_CONNECTION")
+            ?? $"localhost:{Environment.GetEnvironmentVariable("HOTEL_REDIS_PORT") ?? "6379"}");
+        cache = new(new RedisKeyValueStore(redis.GetDatabase()));
+    }
+    IResult Work(Func<BookingService, IResult> action)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            using var db = databases.CreateDbContext();
+            try
+            {
+                var pg = new PostgresReservationStore(db, apiRooms);
+                var counted = new CountingReservationStore(pg, stats);
+                var delay = int.TryParse(Environment.GetEnvironmentVariable("HOTEL_SLOW_STEP"), out var ms) ? Math.Clamp(ms, 0, 10000) : 0;
+                var result = action(new BookingService(new InMemoryRoomCatalog(apiRooms), counted, sender, delay));
+                pg.SaveChanges();
+                return result;
+            }
+            catch (Exception error) when (attempt < 2 && IsDeadlock(error))
+            {
+                // 40P01 guarantees this transaction was aborted. Repeat the WHOLE decision
+                // with a fresh context; the failed INSERT never reached notification sending.
+                // Do not retry network/commit uncertainty or classify deadlock as Unavailable.
+                Thread.Sleep(25 * (attempt + 1));
+            }
+        }
+    }
+    static bool IsDeadlock(Exception error)
+    {
+        for (Exception? current = error; current is not null; current = current.InnerException)
+            if (current is PostgresException { SqlState: "40P01" }) return true;
+        return false;
+    }
+    HotelApi.Map(app, apiRooms, Work, stats, cache,
+        invalidateOnChange: Environment.GetEnvironmentVariable("HOTEL_INVALIDATE") != "0");
+    var port = Environment.GetEnvironmentVariable("HOTEL_PORT") ?? "5080";
+    try { await app.RunAsync(Environment.GetEnvironmentVariable("HOTEL_URL") ?? $"http://localhost:{port}"); }
+    finally { redis?.Dispose(); }
+    return;
+}
 // P06: only the composition root names implementations from other modules.
 _ = new SimulatedPaymentService();
 var r7 = new Room("R7", "Standard");

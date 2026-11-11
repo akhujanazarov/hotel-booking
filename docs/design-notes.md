@@ -51,3 +51,39 @@ The normal nine lines are compared against P04 output. The race remains demonstr
 
 ## Final execution evidence
 P04: standard dotnet test ran 8 tests successfully. P06: all 11 existing xUnit Facts passed via tools/TestRunner because standard testhost could not connect in this environment. NetArchTest found the deliberately injected concrete notification dependency (10 pass / 1 fail); after undoing it, all 11 passed. This demonstrates that the boundary checks execute rather than merely compiling. P04 and P06 normal demo output files compare identically. The final race still has 2 Confirmed reservations as required by this stage.
+
+# P07 design notes
+
+## API decisions
+Three business endpoints live in Api, outside the four modules. POST maps Accepted to 201, overlap to 409 and invalid input to 400. DELETE maps success to 204 and missing/already-cancelled to 404. Error bodies consistently use application/problem+json with title/status/detail. Search validates dates and limit, orders by ordinal room number and applies an after cursor. openapi.yaml version 1.1.0 also describes P08 /stats.
+
+The existing repository keeps its project at the root, so commands use hotel-booking.csproj instead of the guide's HotelBooking subfolder. Web startup defaults to the API; --demo, --race and --verify preserve the console exercise. Rooms loads its catalog from PostgreSQL; Reservations gets a fresh DbContext/store per HTTP request. Save inserts before sending a confirmation; loaded cancellation changes are flushed before returning the unit of work. Database rows survive process restart.
+
+## API tests
+Four framework TestServer tests cover search/pagination, accepted then conflicting booking, invalid body/date/room, and cancellation. They run with in-memory adapters and isolate each test. EF stores use the exact module-owned schema in db/init.sql; live verification is separate from those tests.
+
+## After
+The final suite includes the four P07 tests and two P08 cache tests: 17 total. Actual seven-request and persistence observations are in api-check.md. No database-overlap protection is claimed; check/count/insert can still race across requests (P09).
+
+# P08 design notes
+
+## Cache rule
+Only availability searches read Redis. Versioned keys include canonical dates; TTL is 30 seconds. Complete room-number results are cached before pagination; an empty string is a cache hit. A successful insert or persisted cancellation increments the global availability version, invalidating all overlapping date keys without scanning them.
+
+/stats counts searches, search overlap queries, hits and misses. Booking checks are intentionally excluded; counters do not represent every SQL statement or energy usage. A local async-flow scope prevents unrelated requests from being counted as search work.
+
+## After
+Two cache tests cover reuse, TTL expiry, empty answers, safe booking refusal with stale search, and invalidation on both book and cancel. The lab's explicit HOTEL_INVALIDATE=0 mode reproduces stale results, while normal mode invalidates. Measurements and their limits are recorded in cache-experiment.md. PostgreSQL remains authoritative; cache invalidation is not atomic with database commit, and P09 concurrency, later reliable retries/outbox and production resilience are separate work.
+
+# P09 design notes
+
+## Reproduce and trace
+The pre-check can be correct twice before either INSERT. PostgreSQL sequence IDs isolate this business-rule failure from a duplicate-primary-key failure. P09Check runs the same binary against an unprotected fixture schema and a protected schema, in fresh databases. A test-only SHARE table lock holds INSERTs after both pre-checks; pg_stat_activity verifies that both sessions reached the barrier before release. This makes the observed interleaving reproducible rather than relying on timing alone. The synthetic delay and a warmed booking handler do not represent production latency.
+
+## Repair and compare
+An in-process Save lock can guard a list only within that process. Database guard-row locking makes the second session wait and then re-read; optimistic version checking makes a stale claimant roll back and re-read. The final partial exclusion constraint protects INSERT and UPDATE for every writer. Only SQLSTATE 23P01 on reservations_no_overlap becomes OverlapRejectedException/Unavailable/409; unrelated errors remain errors. A rejected save never reaches the confirmation sender.
+
+## After
+19 standard tests passed, including simultaneous API booking and bypassing the pre-check. The normal nine-line demo is unchanged; --race now leaves exactly one Confirmed reservation. Live evidence and measured guard wait are in interleaving.md. Existing hotel schema was migrated without deleting rows; fresh installations get the same rule through init.sql. Failed ID allocations may leave sequence gaps. ADR-003 records the costs and future review conditions; P10 is not started.
+
+The database experiment also exposed an exclusion-index deadlock (40P01) under a forced simultaneous insert. The web unit of work retries that known-aborted operation with a fresh context, bounded to three total attempts and repeating the entire decision. It does not retry connection failures or unknown commit outcomes. This handles observed contention without falsely reporting every database error as Unavailable.

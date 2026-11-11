@@ -45,3 +45,11 @@ In-memory console app only. Prices, payments, invoices, logins, housekeeping, HT
 If confirmation delivery fails after saving, the booking stays Confirmed and the caller still gets Accepted.
 Check: injected sender throws; booking can be found and another overlapping request is refused.
 Proof: BookingServiceTests.Notification_failure_keeps_confirmed_booking.
+
+## P07/P08 HTTP and storage evidence
+The original R1–R6 rules now run behind HTTP with PostgreSQL persistence. GET /rooms/availability supports cursor pagination. POST /reservations checks the database and returns 201/409/400; DELETE retains Cancelled history and returns 204/404. Redis caches only search copies with 30-second TTL plus version invalidation. The sequential rule checks remain; concurrent overlap enforcement belongs to P09.
+Evidence: docs/test-results/p08-tests.trx (17 passing tests), api-check.md (live requests and restart), cache-experiment.md (measured searches).
+
+## P09 concurrent enforcement of R3
+Save itself now rejects an overlapping Confirmed booking. PostgreSQL enforces the rule on all INSERT/UPDATE writers with reservations_no_overlap; the in-memory adapter checks under its lock. Two concurrent requests produce 201 and 409, with one Confirmed row, including across two app instances. Half-open adjacent stays, different rooms and Cancelled records remain valid.
+Check: the two new concurrency tests and the real database experiment in docs/interleaving.md. Standard suite: docs/test-results/p09-tests.trx (19 passing tests). Prior P03/P08 failure outputs remain historical evidence.

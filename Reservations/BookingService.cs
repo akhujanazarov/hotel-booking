@@ -8,11 +8,12 @@ public class BookingService(IRoomCatalog rooms, IReservationStore store, INotifi
     {
         if (!stay.IsValid()) return new("InvalidDates");
         if (store.HasOverlap(room, stay)) return new("Unavailable");
-        Thread.Sleep(slowStepMs); // P03 race: another request can check before we save.
-        var reservation = new Reservation($"R{101 + store.Count}", guest, room, stay);
-        store.Save(reservation);
+        Thread.Sleep(slowStepMs); // Teaching delay: both requests may pass the pre-check.
+        var reservation = new Reservation(store.NextReservationId(), guest, room, stay);
+        try { store.Save(reservation); }
+        catch (OverlapRejectedException) { return new("Unavailable"); }
         try { email.SendConfirmation(new Confirmation(reservation.Id, guest.Email, room.Number, stay.CheckIn, stay.CheckOut)); }
-        catch (Exception) { /* R6: saved booking remains confirmed. */ }
+        catch (Exception) { return new("Accepted", reservation.Id, NotificationFailed: true); }
         return new("Accepted", reservation.Id);
     }
     public bool Cancel(string id) => store.Find(id)?.Cancel() ?? false;

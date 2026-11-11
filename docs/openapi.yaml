@@ -1,0 +1,121 @@
+openapi: 3.0.3
+info:
+  title: Hotel booking API
+  version: 1.1.0
+  description: P07 HTTP/PostgreSQL and P08 Redis availability search. Local teaching application.
+servers:
+  - url: http://localhost:5080
+paths:
+  /rooms/availability:
+    get:
+      operationId: findAvailableRooms
+      summary: Find available rooms for a half-open stay
+      parameters:
+        - {name: checkIn, in: query, required: true, schema: {type: string, format: date}}
+        - {name: checkOut, in: query, required: true, schema: {type: string, format: date}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 20}}
+        - {name: after, in: query, description: Last room number from the preceding page, schema: {type: string}}
+      responses:
+        '200':
+          description: Rooms ordered by number; check-out day does not block a new stay
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Availability'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+  /reservations:
+    post:
+      operationId: reserveRoom
+      summary: Book a room using PostgreSQL, never the search cache
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/BookingRequest'}
+      responses:
+        '201':
+          description: Saved Confirmed booking, even if notification fails
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/BookingAnswer'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '409':
+          description: Unavailable
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+  /reservations/{id}:
+    delete:
+      operationId: cancelReservation
+      summary: Retain booking as Cancelled and invalidate search cache
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}, example: R101}
+      responses:
+        '204': {description: Cancelled successfully, no response body}
+        '404':
+          description: Missing or already cancelled
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+  /stats:
+    get:
+      operationId: getStats
+      summary: Process-local counters since application startup
+      responses:
+        '200':
+          description: Search counts and overlap queries, excluding room catalog loading and booking queries
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Stats'}
+components:
+  responses:
+    BadRequest:
+      description: InvalidDates, InvalidRequest or UnknownRoom
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+  schemas:
+    Room:
+      type: object
+      required: [number, type]
+      properties:
+        number: {type: string, example: R7}
+        type: {type: string, example: Standard}
+    Availability:
+      type: object
+      required: [checkIn, checkOut, rooms, next]
+      properties:
+        checkIn: {type: string, format: date}
+        checkOut: {type: string, format: date}
+        rooms: {type: array, items: {$ref: '#/components/schemas/Room'}}
+        next: {type: string, nullable: true, description: Last room number if more results exist}
+    BookingRequest:
+      type: object
+      required: [guestName, guestEmail, room, checkIn, checkOut]
+      properties:
+        guestName: {type: string, minLength: 1}
+        guestEmail: {type: string, minLength: 1}
+        room: {type: string, minLength: 1}
+        checkIn: {type: string, format: date}
+        checkOut: {type: string, format: date}
+    BookingAnswer:
+      type: object
+      required: [id, status, notificationFailed]
+      properties:
+        id: {type: string, example: R101}
+        status: {type: string, enum: [Confirmed]}
+        notificationFailed: {type: boolean}
+    Problem:
+      type: object
+      required: [title, status, detail]
+      properties:
+        title: {type: string, enum: [InvalidDates, InvalidRequest, UnknownRoom, Unavailable, NotFound]}
+        status: {type: integer, enum: [400, 404, 409]}
+        detail: {type: string}
+    Stats:
+      type: object
+      required: [searches, databaseQueries, cacheHits, cacheMisses]
+      properties:
+        searches: {type: integer, format: int64, minimum: 0}
+        databaseQueries: {type: integer, format: int64, minimum: 0}
+        cacheHits: {type: integer, format: int64, minimum: 0}
+        cacheMisses: {type: integer, format: int64, minimum: 0}

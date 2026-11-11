@@ -1,8 +1,15 @@
-<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk.Web">
   <PropertyGroup>
     <OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><RootNamespace>HotelBooking</RootNamespace>
   </PropertyGroup>
-<ItemGroup><Compile Remove="HotelBooking.Tests/**/*.cs;tools/**/*.cs" /></ItemGroup></Project>
+  <ItemGroup>
+    <Compile Remove="HotelBooking.Tests/**/*.cs;tools/**/*.cs" />
+    <Content Remove="HotelBooking.Tests/**;tools/**" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
+    <PackageReference Include="StackExchange.Redis" Version="2.7.27" />
+    <Content Include="docs/openapi.yaml" Link="openapi.yaml" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
 
 

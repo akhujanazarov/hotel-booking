@@ -1,0 +1,107 @@
+using System.Globalization;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using HotelBooking.Reservations;
+using HotelBooking.Rooms;
+
+namespace HotelBooking.Api;
+
+public delegate IResult UnitOfWork(Func<BookingService, IResult> work);
+
+public static class HotelApi
+{
+    private static readonly string[] Fields = ["guestName", "guestEmail", "room", "checkIn", "checkOut"];
+    private const string BodyDetail = "The body must be JSON with guestName, guestEmail, room, checkIn and checkOut.";
+    private const string DateDetail = "checkIn and checkOut must be dates such as 2026-11-12.";
+    private static IResult Problem(int status, string title, string detail) =>
+        Results.Json(new { title, status, detail }, contentType: "application/problem+json", statusCode: status);
+    private static DateOnly? ParseDate(string? value) =>
+        DateOnly.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) ? date : null;
+
+    public static void Map(WebApplication app, IReadOnlyList<Room> rooms, UnitOfWork unitOfWork,
+        Stats stats, AvailabilityCache? cache = null, bool invalidateOnChange = true)
+    {
+        app.MapGet("/openapi.yaml", () => Results.Text(
+            File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "openapi.yaml")), "application/yaml"));
+        app.MapGet("/stats", () => Results.Json(stats.Answer()));
+        app.MapGet("/rooms/availability", (string? checkIn, string? checkOut, string? limit, string? after) =>
+        {
+            if (ParseDate(checkIn) is not { } start || ParseDate(checkOut) is not { } end)
+                return Problem(400, "InvalidDates", DateDetail);
+            var stay = new DateRange(start, end);
+            if (!stay.IsValid()) return Problem(400, "InvalidDates", "checkOut must be after checkIn.");
+            limit ??= "20";
+            if (!Regex.IsMatch(limit, @"^[0-9]{1,3}\z") || !int.TryParse(limit, out var size) || size is < 1 or > 100)
+                return Problem(400, "InvalidRequest", "limit must be a whole number from 1 to 100.");
+            stats.AddSearch();
+            var key = cache?.Key(start, end);
+            var cached = key is null ? null : cache!.Get(key);
+            IResult Page(IEnumerable<Room> available)
+            {
+                var rest = available.Where(r => string.CompareOrdinal(r.Number, after ?? "") > 0)
+                    .OrderBy(r => r.Number, StringComparer.Ordinal).ToArray();
+                var page = rest.Take(size).ToArray();
+                return Results.Json(new { checkIn, checkOut,
+                    rooms = page.Select(r => new { number = r.Number, type = r.Type }),
+                    next = rest.Length > page.Length ? page[^1].Number : null });
+            }
+            if (cached is not null)
+            {
+                stats.AddHit();
+                var numbers = cached.Split(',', StringSplitOptions.RemoveEmptyEntries).ToHashSet(StringComparer.Ordinal);
+                return Page(rooms.Where(r => numbers.Contains(r.Number)));
+            }
+            if (cache is not null) stats.AddMiss();
+            using var measurement = stats.MeasureSearch();
+            return unitOfWork(service =>
+            {
+                var available = service.FindFreeRooms(stay);
+                if (key is not null) cache!.Set(key, string.Join(',', available.Select(r => r.Number)));
+                return Page(available);
+            });
+        });
+        app.MapPost("/reservations", async (HttpRequest request) =>
+        {
+            if (!request.HasJsonContentType()) return Problem(400, "InvalidRequest", BodyDetail);
+            JsonDocument document;
+            try { document = await JsonDocument.ParseAsync(request.Body); }
+            catch (JsonException) { return Problem(400, "InvalidRequest", BodyDetail); }
+            using (document)
+            {
+                var body = document.RootElement;
+                string? Text(string field) => body.ValueKind == JsonValueKind.Object && body.TryGetProperty(field, out var value)
+                    && value.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(value.GetString()) ? value.GetString() : null;
+                if (Fields.Any(f => Text(f) is null)) return Problem(400, "InvalidRequest", BodyDetail);
+                if (ParseDate(Text("checkIn")) is not { } start || ParseDate(Text("checkOut")) is not { } end)
+                    return Problem(400, "InvalidDates", DateDetail);
+                if (rooms.FirstOrDefault(r => r.Number == Text("room")) is not { } room)
+                    return Problem(400, "UnknownRoom", $"There is no room {Text("room")}.");
+                return unitOfWork(service =>
+                {
+                    var result = service.Reserve(new(Text("guestName")!, Text("guestEmail")!), room, new(start, end));
+                    if (result.Outcome == "Accepted")
+                    {
+                        if (invalidateOnChange) cache?.Invalidate();
+                        return Results.Json(new { id = result.ReservationId, status = "Confirmed",
+                            notificationFailed = result.NotificationFailed }, statusCode: 201);
+                    }
+                    return result.Outcome == "Unavailable"
+                        ? Problem(409, "Unavailable", "The room is booked for at least one night of this stay.")
+                        : Problem(400, "InvalidDates", "checkOut must be after checkIn.");
+                });
+            }
+        });
+        app.MapDelete("/reservations/{id}", (string id) =>
+        {
+            var changed = false;
+            var response = unitOfWork(service =>
+            {
+                changed = service.Cancel(id);
+                return changed ? Results.NoContent() : Problem(404, "NotFound", $"There is no confirmed reservation {id}.");
+            });
+            // The unit of work flushes cancellation to PostgreSQL before invalidation.
+            if (changed && invalidateOnChange) cache?.Invalidate();
+            return response;
+        });
+    }
+}
