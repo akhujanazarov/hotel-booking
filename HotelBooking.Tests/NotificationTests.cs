@@ -134,7 +134,8 @@ public class NotificationTests
         var app = builder.Build();
         Room[] rooms = [new("R7", "Standard"), new("R8", "Deluxe")];
         var store = new InMemoryReservationStore();
-        IResult Work(Func<BookingService, IResult> action) => action(new(new InMemoryRoomCatalog(rooms), store, queue));
+        var keys = new InMemoryIdempotencyStore();
+        IResult Work(Func<BookingService, IIdempotencyStore, IResult> action) => action(new(new InMemoryRoomCatalog(rooms), store, queue), keys);
         HotelApi.Map(app, rooms, Work, new(), notificationCounts: queue.Counts);
         await app.StartAsync(); return app;
     }

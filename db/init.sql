@@ -15,6 +15,12 @@ CREATE TABLE reservations (
     status text NOT NULL CHECK (status IN ('Confirmed', 'Cancelled')),
     CHECK (check_out > check_in)
 );
+CREATE TABLE idempotency_keys (
+    key text PRIMARY KEY,
+    request_hash text NOT NULL,
+    reservation_id text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now()
+);
 INSERT INTO rooms VALUES ('R7', 'Standard'), ('R8', 'Deluxe');
 
 ALTER TABLE reservations ADD CONSTRAINT reservations_no_overlap

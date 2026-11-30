@@ -15,9 +15,18 @@ public sealed class ReservationRow
     public required string Status { get; set; }
 }
 
+public sealed class IdempotencyKeyRow
+{
+    public required string Key { get; set; }
+    public required string RequestHash { get; set; }
+    public required string ReservationId { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+}
+
 public sealed class ReservationsDb(DbContextOptions<ReservationsDb> options) : DbContext(options)
 {
     public DbSet<ReservationRow> Reservations => Set<ReservationRow>();
+    public DbSet<IdempotencyKeyRow> IdempotencyKeys => Set<IdempotencyKeyRow>();
 
     protected override void OnModelCreating(ModelBuilder model) => model.Entity<ReservationRow>(table =>
     {
@@ -30,6 +39,26 @@ public sealed class ReservationsDb(DbContextOptions<ReservationsDb> options) : D
         table.Property(r => r.CheckIn).HasColumnName("check_in");
         table.Property(r => r.CheckOut).HasColumnName("check_out");
         table.Property(r => r.Status).HasColumnName("status");
+        model.Entity<IdempotencyKeyRow>(keys =>
+        {
+            keys.ToTable("idempotency_keys");
+            keys.HasKey(k => k.Key);
+            keys.Property(k => k.Key).HasColumnName("key");
+            keys.Property(k => k.RequestHash).HasColumnName("request_hash");
+            keys.Property(k => k.ReservationId).HasColumnName("reservation_id");
+            keys.Property(k => k.CreatedAt).HasColumnName("created_at");
+        });
+    });
+}
+
+public sealed class PostgresIdempotencyStore(ReservationsDb db) : IIdempotencyStore
+{
+    public IdempotencyRecord? Find(string key) => db.IdempotencyKeys.Find(key) is { } row
+        ? new(row.RequestHash, row.ReservationId) : null;
+    public void Save(string key, IdempotencyRecord record) => db.IdempotencyKeys.Add(new IdempotencyKeyRow
+    {
+        Key = key, RequestHash = record.RequestHash, ReservationId = record.ReservationId,
+        CreatedAt = DateTimeOffset.UtcNow
     });
 }
 

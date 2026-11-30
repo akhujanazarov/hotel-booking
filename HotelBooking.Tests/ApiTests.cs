@@ -173,13 +173,71 @@ public class ApiTests
             var store = new InMemoryReservationStore();
             var stats = new Stats();
             var kv = new FakeKeyValueStore();
-            IResult Work(Func<BookingService, IResult> action) => action(new(new InMemoryRoomCatalog(rooms),
-                new CountingReservationStore(store, stats), new EmailNotificationSender(), slowStepMs));
+            var keys = new InMemoryIdempotencyStore();
+            IResult Work(Func<BookingService, IIdempotencyStore, IResult> action) => action(new(new InMemoryRoomCatalog(rooms),
+                new CountingReservationStore(store, stats), new EmailNotificationSender(), slowStepMs), keys);
             HotelApi.Map(app, rooms, Work, stats, cache ? new AvailabilityCache(kv) : null, invalidate);
             await app.StartAsync();
             return new(app, app.GetTestClient(), store, kv);
         }
         public async ValueTask DisposeAsync() { client.Dispose(); await app.DisposeAsync(); }
+    }
+
+    [Fact]
+    public async Task Idempotency_key_replays_the_original_booking_and_rejects_different_input()
+    {
+        await using var host = await Fixture.Start();
+        using var first = new HttpRequestMessage(HttpMethod.Post, "/reservations") { Content = JsonContent.Create(Booking()) };
+        first.Headers.Add("Idempotency-Key", "maya-booking-1");
+        var one = await host.Client.SendAsync(first);
+        using var second = new HttpRequestMessage(HttpMethod.Post, "/reservations") { Content = JsonContent.Create(Booking()) };
+        second.Headers.Add("Idempotency-Key", "maya-booking-1");
+        var two = await host.Client.SendAsync(second);
+        Assert.Equal(HttpStatusCode.Created, one.StatusCode); Assert.Equal(HttpStatusCode.Created, two.StatusCode);
+        using var oneJson = await Json(one); using var twoJson = await Json(two);
+        Assert.Equal(oneJson.RootElement.GetProperty("id").GetString(), twoJson.RootElement.GetProperty("id").GetString());
+        Assert.Equal(1, host.Store.Count);
+        using var changed = new HttpRequestMessage(HttpMethod.Post, "/reservations") { Content = JsonContent.Create(Booking(room: "R8")) };
+        changed.Headers.Add("Idempotency-Key", "maya-booking-1");
+        Assert.Equal((HttpStatusCode)422, (await host.Client.SendAsync(changed)).StatusCode);
+    }
+
+    [Fact]
+    public async Task Different_keys_and_missing_key_are_ordinary_bookings()
+    {
+        await using var host = await Fixture.Start();
+        foreach (var pair in new[] { ("key-a", Booking()), ("key-b", Booking(room: "R8")) })
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/reservations") { Content = JsonContent.Create(pair.Item2) };
+            request.Headers.Add("Idempotency-Key", pair.Item1);
+            Assert.Equal(HttpStatusCode.Created, (await host.Client.SendAsync(request)).StatusCode);
+        }
+        Assert.Equal(HttpStatusCode.Conflict, (await host.Client.PostAsJsonAsync("/reservations", Booking())).StatusCode);
+    }
+
+    [Fact]
+    public async Task Simultaneous_retries_with_one_key_make_one_booking()
+    {
+        await using var host = await Fixture.Start(slowStepMs: 100);
+        Task<HttpResponseMessage> Send() { var request = new HttpRequestMessage(HttpMethod.Post, "/reservations") { Content = JsonContent.Create(Booking()) }; request.Headers.Add("Idempotency-Key", "same-at-once"); return host.Client.SendAsync(request); }
+        var responses = await Task.WhenAll(Send(), Send());
+        Assert.All(responses, response => Assert.Equal(HttpStatusCode.Created, response.StatusCode));
+        Assert.Equal(1, host.Store.Count);
+    }
+
+    [Fact]
+    public void Retry_stops_at_deadline_and_counts_attempt_time()
+    {
+        var attempts = 0; var slept = 0; long clock = 0;
+        Assert.Throws<InvalidOperationException>(() => Retry.WithBackoff<string>(
+            () => { attempts++; throw new InvalidOperationException("down"); }, 1000,
+            ceiling => ceiling, ms => { slept += ms; clock += ms; }, () => clock));
+        Assert.Equal(4, attempts); Assert.Equal(700, slept);
+        attempts = 0; slept = 0; clock = 0;
+        Assert.Throws<InvalidOperationException>(() => Retry.WithBackoff<string>(
+            () => { attempts++; clock += 300; throw new InvalidOperationException("down"); }, 1000,
+            ceiling => ceiling, ms => { slept += ms; clock += ms; }, () => clock));
+        Assert.Equal(3, attempts); Assert.Equal(300, slept);
     }
 
     private sealed class FakeKeyValueStore : IKeyValueStore

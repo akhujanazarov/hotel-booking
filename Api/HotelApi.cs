@@ -1,16 +1,19 @@
 using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using System.Security.Cryptography;
+using System.Collections.Concurrent;
 using HotelBooking.Reservations;
 using HotelBooking.Rooms;
 using HotelBooking.Notifications;
 
 namespace HotelBooking.Api;
 
-public delegate IResult UnitOfWork(Func<BookingService, IResult> work);
+public delegate IResult UnitOfWork(Func<BookingService, IIdempotencyStore, IResult> work);
 
 public static class HotelApi
 {
+    private static readonly ConcurrentDictionary<string, object> KeyGates = new(StringComparer.Ordinal);
     private static readonly string[] Fields = ["guestName", "guestEmail", "room", "checkIn", "checkOut"];
     private const string BodyDetail = "The body must be JSON with guestName, guestEmail, room, checkIn and checkOut.";
     private const string DateDetail = "checkIn and checkOut must be dates such as 2026-11-12.";
@@ -55,7 +58,7 @@ public static class HotelApi
             }
             if (cache is not null) stats.AddMiss();
             using var measurement = stats.MeasureSearch();
-            return unitOfWork(service =>
+            return unitOfWork((service, _) =>
             {
                 var available = service.FindFreeRooms(stay);
                 if (key is not null) cache!.Set(key, string.Join(',', available.Select(r => r.Number)));
@@ -78,11 +81,23 @@ public static class HotelApi
                     return Problem(400, "InvalidDates", DateDetail);
                 if (rooms.FirstOrDefault(r => r.Number == Text("room")) is not { } room)
                     return Problem(400, "UnknownRoom", $"There is no room {Text("room")}.");
-                return unitOfWork(service =>
+                var key = request.Headers["Idempotency-Key"].FirstOrDefault();
+                if (key is not null && string.IsNullOrWhiteSpace(key))
+                    return Problem(400, "InvalidRequest", "Idempotency-Key must not be empty.");
+                if (key is { Length: > 200 }) return Problem(400, "InvalidRequest", "Idempotency-Key must be at most 200 characters.");
+                var hash = Hash($"{Text("guestName")}\n{Text("guestEmail")}\n{room.Number}\n{start:yyyy-MM-dd}\n{end:yyyy-MM-dd}");
+                IResult Process(BookingService service, IIdempotencyStore keys)
                 {
+                    if (key is not null && keys.Find(key) is { } existing)
+                    {
+                        if (existing.RequestHash != hash)
+                            return Problem(422, "IdempotencyKeyReuse", "This Idempotency-Key was already used for a different request.");
+                        return Results.Json(new { id = existing.ReservationId, status = "Confirmed", notificationFailed = false }, statusCode: 201);
+                    }
                     var result = service.Reserve(new(Text("guestName")!, Text("guestEmail")!), room, new(start, end));
                     if (result.Outcome == "Accepted")
                     {
+                        if (key is not null) keys.Save(key, new(hash, result.ReservationId!));
                         if (invalidateOnChange) cache?.Invalidate();
                         return Results.Json(new { id = result.ReservationId, status = "Confirmed",
                             notificationFailed = result.NotificationFailed }, statusCode: 201);
@@ -90,13 +105,17 @@ public static class HotelApi
                     return result.Outcome == "Unavailable"
                         ? Problem(409, "Unavailable", "The room is booked for at least one night of this stay.")
                         : Problem(400, "InvalidDates", "checkOut must be after checkIn.");
-                });
+                }
+                // A key has one owner inside this process. PostgreSQL's primary key remains the
+                // cross-instance guard; this gate also makes simultaneous retries deterministic.
+                if (key is null) return unitOfWork(Process);
+                lock (KeyGates.GetOrAdd(key, _ => new object())) return unitOfWork(Process);
             }
         });
         app.MapDelete("/reservations/{id}", (string id) =>
         {
             var changed = false;
-            var response = unitOfWork(service =>
+            var response = unitOfWork((service, _) =>
             {
                 changed = service.Cancel(id);
                 return changed ? Results.NoContent() : Problem(404, "NotFound", $"There is no confirmed reservation {id}.");
@@ -106,4 +125,5 @@ public static class HotelApi
             return response;
         });
     }
+    private static string Hash(string value) => Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(value)));
 }

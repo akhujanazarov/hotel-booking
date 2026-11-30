@@ -48,18 +48,21 @@ if (!args.Any(a => a is "--demo" or "--race" or "--verify"))
         int.Parse(Environment.GetEnvironmentVariable("HOTEL_WORKERS") ?? "1"));
     INotificationSender sender = Environment.GetEnvironmentVariable("HOTEL_NOTIFICATIONS") == "sync"
         ? emailSender : notifications;
-    IResult Work(Func<BookingService, IResult> action)
+    IResult Work(Func<BookingService, IIdempotencyStore, IResult> action)
     {
         for (var attempt = 0; ; attempt++)
         {
             using var db = databases.CreateDbContext();
+            using var transaction = db.Database.BeginTransaction();
             try
             {
                 var pg = new PostgresReservationStore(db, apiRooms);
                 var counted = new CountingReservationStore(pg, stats);
                 var delay = int.TryParse(Environment.GetEnvironmentVariable("HOTEL_SLOW_STEP"), out var ms) ? Math.Clamp(ms, 0, 10000) : 0;
-                var result = action(new BookingService(new InMemoryRoomCatalog(apiRooms), counted, sender, delay));
+                var result = action(new BookingService(new InMemoryRoomCatalog(apiRooms), counted, sender, delay),
+                    new PostgresIdempotencyStore(db));
                 pg.SaveChanges();
+                transaction.Commit();
                 return result;
             }
             catch (Exception error) when (attempt < 2 && IsDeadlock(error))

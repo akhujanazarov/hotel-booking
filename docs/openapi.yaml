@@ -26,6 +26,12 @@ paths:
     post:
       operationId: reserveRoom
       summary: Book a room using PostgreSQL, never the search cache
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: false
+          description: Client-generated key reused for every retry of one booking intention.
+          schema: {type: string, minLength: 1, maxLength: 200}
       requestBody:
         required: true
         content:
