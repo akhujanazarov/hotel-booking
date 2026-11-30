@@ -1,0 +1,78 @@
+{
+  "database": "hotel_p10_20261130140837",
+  "observedDate": "2026-11-30",
+  "runs": [
+    {
+      "label": "Before with synchronous sender",
+      "mode": "sync",
+      "capacity": 10,
+      "bookingsAccepted": 30,
+      "slowestMilliseconds": 1707.8894,
+      "totalSeconds": 32.2995201,
+      "stats": {
+        "searches": 0,
+        "databaseQueries": 0,
+        "cacheHits": 0,
+        "cacheMisses": 0,
+        "notificationsAccepted": 0,
+        "notificationsRejected": 0,
+        "notificationsCompleted": 0,
+        "notificationsQueued": 0
+      }
+    },
+    {
+      "label": "High capacity burst",
+      "mode": "queue",
+      "capacity": 10000,
+      "bookingsAccepted": 30,
+      "slowestMilliseconds": 857.5039,
+      "totalSeconds": 1.3814281,
+      "stats": {
+        "searches": 0,
+        "databaseQueries": 0,
+        "cacheHits": 0,
+        "cacheMisses": 0,
+        "notificationsAccepted": 30,
+        "notificationsRejected": 0,
+        "notificationsCompleted": 0,
+        "notificationsQueued": 29
+      }
+    },
+    {
+      "label": "Bounded burst and graceful shutdown",
+      "mode": "queue",
+      "capacity": 10,
+      "bookingsAccepted": 30,
+      "slowestMilliseconds": 762.9791,
+      "totalSeconds": 1.2857026,
+      "stats": {
+        "searches": 0,
+        "databaseQueries": 0,
+        "cacheHits": 0,
+        "cacheMisses": 0,
+        "notificationsAccepted": 11,
+        "notificationsRejected": 19,
+        "notificationsCompleted": 0,
+        "notificationsQueued": 10
+      }
+    },
+    {
+      "label": "Abrupt process loss",
+      "mode": "queue",
+      "capacity": 10,
+      "bookingsAccepted": 30,
+      "slowestMilliseconds": 738.8031,
+      "totalSeconds": 1.2510513,
+      "stats": {
+        "searches": 0,
+        "databaseQueries": 0,
+        "cacheHits": 0,
+        "cacheMisses": 0,
+        "notificationsAccepted": 11,
+        "notificationsRejected": 19,
+        "notificationsCompleted": 0,
+        "notificationsQueued": 10
+      }
+    }
+  ]
+}

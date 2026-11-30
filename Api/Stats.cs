@@ -1,5 +1,6 @@
 using HotelBooking.Reservations;
 using HotelBooking.Rooms;
+using HotelBooking.Notifications;
 
 namespace HotelBooking.Api;
 
@@ -20,11 +21,16 @@ public sealed class Stats
     public void AddQuery() => Interlocked.Increment(ref databaseQueries);
     public void AddHit() => Interlocked.Increment(ref cacheHits);
     public void AddMiss() => Interlocked.Increment(ref cacheMisses);
-    public object Answer() => new
+    public object Answer(NotificationCounts? notifications = null)
     {
+        notifications ??= new(0, 0, 0, 0);
+        return new {
         searches = Interlocked.Read(ref searches), databaseQueries = Interlocked.Read(ref databaseQueries),
-        cacheHits = Interlocked.Read(ref cacheHits), cacheMisses = Interlocked.Read(ref cacheMisses)
-    };
+        cacheHits = Interlocked.Read(ref cacheHits), cacheMisses = Interlocked.Read(ref cacheMisses),
+        notificationsAccepted = notifications.Accepted, notificationsRejected = notifications.Rejected,
+        notificationsCompleted = notifications.Completed, notificationsQueued = notifications.Queued
+        };
+    }
 }
 
 public sealed class CountingReservationStore(IReservationStore inner, Stats stats) : IReservationStore

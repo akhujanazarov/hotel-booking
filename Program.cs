@@ -8,6 +8,8 @@ using HotelBooking.Reservations;
 using HotelBooking.Reservations.Internal;
 using HotelBooking.Notifications.Internal;
 using HotelBooking.Payments.Internal;
+using HotelBooking.Notifications;
+using System.Globalization;
 // P07/P08: the web composition root. Demo modes continue to use in-memory adapters.
 if (!args.Any(a => a is "--demo" or "--race" or "--verify"))
 {
@@ -27,7 +29,10 @@ if (!args.Any(a => a is "--demo" or "--race" or "--verify"))
     var catalog = new PostgresRoomCatalog(app.Services.GetRequiredService<IDbContextFactory<RoomsDb>>());
     var apiRooms = catalog.All();
     var databases = app.Services.GetRequiredService<IDbContextFactory<ReservationsDb>>();
-    var sender = new EmailNotificationSender();
+    var emailSeconds = double.Parse(Environment.GetEnvironmentVariable("HOTEL_EMAIL_SECONDS") ?? "0", CultureInfo.InvariantCulture);
+    if (!double.IsFinite(emailSeconds) || emailSeconds is < 0 or > 60)
+        throw new ArgumentOutOfRangeException("HOTEL_EMAIL_SECONDS", "Use a finite value from 0 to 60 seconds.");
+    var emailSender = new EmailNotificationSender(emailSeconds);
     var stats = new Stats();
     ConnectionMultiplexer? redis = null;
     AvailabilityCache? cache = null;
@@ -37,6 +42,12 @@ if (!args.Any(a => a is "--demo" or "--race" or "--verify"))
             ?? $"localhost:{Environment.GetEnvironmentVariable("HOTEL_REDIS_PORT") ?? "6379"}");
         cache = new(new RedisKeyValueStore(redis.GetDatabase()));
     }
+    // The sync mode exists only to reproduce the before measurement with the same binary.
+    await using var notifications = new QueuedNotificationSender(emailSender,
+        int.Parse(Environment.GetEnvironmentVariable("HOTEL_QUEUE_CAPACITY") ?? "10"),
+        int.Parse(Environment.GetEnvironmentVariable("HOTEL_WORKERS") ?? "1"));
+    INotificationSender sender = Environment.GetEnvironmentVariable("HOTEL_NOTIFICATIONS") == "sync"
+        ? emailSender : notifications;
     IResult Work(Func<BookingService, IResult> action)
     {
         for (var attempt = 0; ; attempt++)
@@ -67,10 +78,22 @@ if (!args.Any(a => a is "--demo" or "--race" or "--verify"))
         return false;
     }
     HotelApi.Map(app, apiRooms, Work, stats, cache,
-        invalidateOnChange: Environment.GetEnvironmentVariable("HOTEL_INVALIDATE") != "0");
+        invalidateOnChange: Environment.GetEnvironmentVariable("HOTEL_INVALIDATE") != "0",
+        notificationCounts: notifications.Counts);
     var port = Environment.GetEnvironmentVariable("HOTEL_PORT") ?? "5080";
+    // Local measurement harness only: a graceful stop without a platform-specific console signal.
+    // No HTTP shutdown endpoint is exposed.
+    if (args.Contains("--stop-on-stdin"))
+        _ = Task.Run(() => { if (Console.ReadLine() == "stop") app.Lifetime.StopApplication(); });
     try { await app.RunAsync(Environment.GetEnvironmentVariable("HOTEL_URL") ?? $"http://localhost:{port}"); }
-    finally { redis?.Dispose(); }
+    finally
+    {
+        // RunAsync has stopped accepting HTTP work and waited for active requests first.
+        Console.WriteLine("Draining the notification queue...");
+        await notifications.CloseAsync();
+        Console.WriteLine($"Notification worker stopped. {notifications.Counts()}");
+        redis?.Dispose();
+    }
     return;
 }
 // P06: only the composition root names implementations from other modules.

@@ -103,7 +103,7 @@ components:
       properties:
         id: {type: string, example: R101}
         status: {type: string, enum: [Confirmed]}
-        notificationFailed: {type: boolean}
+        notificationFailed: {type: boolean, description: Synchronous send failure only. False does not guarantee delivery; queued rejections and failures are tracked through stats.}
     Problem:
       type: object
       required: [title, status, detail]
@@ -113,9 +113,13 @@ components:
         detail: {type: string}
     Stats:
       type: object
-      required: [searches, databaseQueries, cacheHits, cacheMisses]
+      required: [searches, databaseQueries, cacheHits, cacheMisses, notificationsAccepted, notificationsRejected, notificationsCompleted, notificationsQueued]
       properties:
         searches: {type: integer, format: int64, minimum: 0}
         databaseQueries: {type: integer, format: int64, minimum: 0}
         cacheHits: {type: integer, format: int64, minimum: 0}
         cacheMisses: {type: integer, format: int64, minimum: 0}
+        notificationsAccepted: {type: integer, format: int64, minimum: 0}
+        notificationsRejected: {type: integer, format: int64, minimum: 0}
+        notificationsCompleted: {type: integer, format: int64, minimum: 0}
+        notificationsQueued: {type: integer, minimum: 0, description: Waiting jobs only; excludes in-flight sends.}

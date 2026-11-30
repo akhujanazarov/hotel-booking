@@ -1,0 +1,160 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="0b4ad852-e18b-4aeb-ac25-4bc502d3b968" name="Asus@DESKTOP-TJT4MN2 2026-11-30 19:06:10" runUser="DESKTOP-TJT4MN2\Asus" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-11-30T19:06:11.0335339+05:00" queuing="2026-11-30T19:06:11.0335350+05:00" start="2026-11-30T19:06:02.6444869+05:00" finish="2026-11-30T19:06:14.6529393+05:00" />
+  <TestSettings name="default" id="64d96601-db4f-442a-822f-467c57c8c257">
+    <Deployment runDeploymentRoot="Asus_DESKTOP-TJT4MN2_2026-11-30_19_06_10" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="1d061241-c67a-4d87-a224-1df2206b1173" testId="8cd5365f-a11e-b438-773e-c7355bdb0ea5" testName="HotelBooking.Tests.ArchitectureTests.Payments_and_Notifications_do_not_depend_on_Reservations" computerName="DESKTOP-TJT4MN2" duration="00:00:00.0293536" startTime="2026-11-30T19:06:10.9771650+05:00" endTime="2026-11-30T19:06:11.0028832+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="1d061241-c67a-4d87-a224-1df2206b1173" />
+    <UnitTestResult executionId="9b8be20f-ab14-4154-92c1-8458b0d9d65a" testId="68ddf3b3-9b5d-6633-4dec-16b3747177e9" testName="HotelBooking.Tests.BookingServiceTests.Notification_failure_keeps_confirmed_booking" computerName="DESKTOP-TJT4MN2" duration="00:00:00.0031292" startTime="2026-11-30T19:06:10.8981205+05:00" endTime="2026-11-30T19:06:10.9005778+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="9b8be20f-ab14-4154-92c1-8458b0d9d65a" />
+    <UnitTestResult executionId="ea25f520-18d1-4ffd-8fd5-88129c3efc81" testId="bf1614cd-c352-c13e-df09-7f5976ddee32" testName="HotelBooking.Tests.NotificationTests.Shutdown_drains_inflight_work_rejects_new_offers_and_failed_send_does_not_kill_worker" computerName="DESKTOP-TJT4MN2" duration="00:00:00.0258153" startTime="2026-11-30T19:06:12.0904218+05:00" endTime="2026-11-30T19:06:12.1166902+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ea25f520-18d1-4ffd-8fd5-88129c3efc81" />
+    <UnitTestResult executionId="d1784e56-60f3-4c01-b783-fd6d125bd8bf" testId="40430e7d-1c7a-baed-5e1c-1ccc21d6b518" testName="HotelBooking.Tests.BookingServiceTests.Overlapping_booking_is_refused_without_saving" computerName="DESKTOP-TJT4MN2" duration="00:00:00.0019972" startTime="2026-11-30T19:06:10.9640336+05:00" endTime="2026-11-30T19:06:10.9642696+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d1784e56-60f3-4c01-b783-fd6d125bd8bf" />
+    <UnitTestResult executionId="f2dc4287-7937-44ea-bab0-acf9aaecc102" testId="fff1026f-6398-a053-efec-fdadf325bef9" testName="HotelBooking.Tests.NotificationTests.Booking_answers_while_sender_is_blocked_and_conflict_adds_no_job" computerName="DESKTOP-TJT4MN2" duration="00:00:02.1523580" startTime="2026-11-30T19:06:10.0189700+05:00" endTime="2026-11-30T19:06:12.0811249+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="f2dc4287-7937-44ea-bab0-acf9aaecc102" />
+    <UnitTestResult executionId="ca617948-5679-42ad-b1ca-8b568eb76ea5" testId="48d2c720-24f9-abf0-b511-3c3f3b8583a5" testName="HotelBooking.Tests.BookingServiceTests.Checkout_day_can_be_next_checkin" computerName="DESKTOP-TJT4MN2" duration="00:00:00.0022311" startTime="2026-11-30T19:06:10.9016189+05:00" endTime="2026-11-30T19:06:10.9039100+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ca617948-5679-42ad-b1ca-8b568eb76ea5" />
+    <UnitTestResult executionId="6b193f18-2cc7-468a-8439-4b470885a803" testId="33fc21f1-f3c6-b134-3228-9888ae1f3e08" testName="HotelBooking.Tests.BookingServiceTests.Cancel_retains_history_and_releases_room" computerName="DESKTOP-TJT4MN2" duration="00:00:00.0063401" startTime="2026-11-30T19:06:10.9605204+05:00" endTime="2026-11-30T19:06:10.9607852+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6b193f18-2cc7-468a-8439-4b470885a803" />
+    <UnitTestResult executionId="ea55383f-85c5-461c-bc95-9d394b084c2a" testId="54ee999a-fc83-a955-4a66-5d1bfeafdfbe" testName="HotelBooking.Tests.BookingServiceTests.Sender_can_be_swapped_without_changing_booking_service" computerName="DESKTOP-TJT4MN2" duration="00:00:00.0049224" startTime="2026-11-30T19:06:10.9614529+05:00" endTime="2026-11-30T19:06:10.9616657+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ea55383f-85c5-461c-bc95-9d394b084c2a" />
+    <UnitTestResult executionId="1b99c525-33d5-4ad9-af1b-34c323073e36" testId="059c404f-f558-981d-f8a9-3999b38dfad9" testName="HotelBooking.Tests.BookingServiceTests.Empty_hotel_lists_both_rooms" computerName="DESKTOP-TJT4MN2" duration="00:00:00.0245073" startTime="2026-11-30T19:06:10.9047488+05:00" endTime="2026-11-30T19:06:10.9283570+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="1b99c525-33d5-4ad9-af1b-34c323073e36" />
+    <UnitTestResult executionId="65488769-916c-4e4b-aac0-151e298fbddc" testId="c50b9cc2-926f-878e-124f-a51ebdf59292" testName="HotelBooking.Tests.ApiTests.Concurrent_requests_accept_one_booking_and_reject_the_other" computerName="DESKTOP-TJT4MN2" duration="00:00:00.5829052" startTime="2026-11-30T19:06:12.1729912+05:00" endTime="2026-11-30T19:06:12.7997666+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="65488769-916c-4e4b-aac0-151e298fbddc" />
+    <UnitTestResult executionId="7bd9b56f-0df7-45d3-9ffc-25499f0d1e46" testId="7f7d2cbf-d62f-1698-f743-f66ef3bbbd71" testName="HotelBooking.Tests.ApiTests.Search_returns_200_with_cursor_pagination" computerName="DESKTOP-TJT4MN2" duration="00:00:00.3837099" startTime="2026-11-30T19:06:13.1003360+05:00" endTime="2026-11-30T19:06:13.5209840+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7bd9b56f-0df7-45d3-9ffc-25499f0d1e46" />
+    <UnitTestResult executionId="a095b7fb-47ed-4cb7-9fef-965000e6554e" testId="bec019c8-cb19-0457-8301-cf0fefe1fe19" testName="HotelBooking.Tests.ApiTests.Cache_reuses_search_expires_and_never_authorizes_booking" computerName="DESKTOP-TJT4MN2" duration="00:00:01.6525654" startTime="2026-11-30T19:06:10.4717094+05:00" endTime="2026-11-30T19:06:12.0844986+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="a095b7fb-47ed-4cb7-9fef-965000e6554e" />
+    <UnitTestResult executionId="68307dc4-9383-442a-9506-81f9a7d36574" testId="ca146d76-43ea-36f7-03f2-9c9d06f61950" testName="HotelBooking.Tests.ApiTests.Invalid_dates_and_bad_requests_return_400" computerName="DESKTOP-TJT4MN2" duration="00:00:00.2641957" startTime="2026-11-30T19:06:12.8006519+05:00" endTime="2026-11-30T19:06:13.0994624+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="68307dc4-9383-442a-9506-81f9a7d36574" />
+    <UnitTestResult executionId="71a8832a-3e31-473f-8041-e4bfe1ed8b00" testId="f1a21ceb-0f1d-1d99-1370-d66c9fe7f314" testName="HotelBooking.Tests.ApiTests.Cancel_returns_204_then_404_and_keeps_history" computerName="DESKTOP-TJT4MN2" duration="00:00:00.0800175" startTime="2026-11-30T19:06:12.0993313+05:00" endTime="2026-11-30T19:06:12.1722395+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="71a8832a-3e31-473f-8041-e4bfe1ed8b00" />
+    <UnitTestResult executionId="422a12b7-8726-4d8e-9e45-34d07dec681f" testId="5930dadf-1050-0106-7574-a408ba1df400" testName="HotelBooking.Tests.NotificationTests.Full_queue_refuses_emails_not_bookings_and_stats_preserves_cache_counters" computerName="DESKTOP-TJT4MN2" duration="00:00:00.0852564" startTime="2026-11-30T19:06:12.1179068+05:00" endTime="2026-11-30T19:06:12.2036365+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="422a12b7-8726-4d8e-9e45-34d07dec681f" />
+    <UnitTestResult executionId="67ab557e-96f8-4561-b47b-62dd8a8e5a47" testId="a62923a1-3575-5827-9dfd-82932c36e8f8" testName="HotelBooking.Tests.ArchitectureTests.Reservations_uses_only_public_contracts" computerName="DESKTOP-TJT4MN2" duration="00:00:00.0192836" startTime="2026-11-30T19:06:11.0048311+05:00" endTime="2026-11-30T19:06:11.0235815+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="67ab557e-96f8-4561-b47b-62dd8a8e5a47" />
+    <UnitTestResult executionId="1eb93c14-c8c4-440a-92cc-95a393c55c08" testId="e05d5c93-298c-2e92-9e57-edd1b3fd74b3" testName="HotelBooking.Tests.ApiTests.Book_returns_201_then_overlap_409" computerName="DESKTOP-TJT4MN2" duration="00:00:00.2999642" startTime="2026-11-30T19:06:13.7444693+05:00" endTime="2026-11-30T19:06:14.1012129+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="1eb93c14-c8c4-440a-92cc-95a393c55c08" />
+    <UnitTestResult executionId="999c4236-6c6c-4d66-8275-0ade0f1a19dd" testId="d77f972b-33ec-0064-6af1-e79f7af14724" testName="HotelBooking.Tests.ApiTests.Booking_and_cancellation_invalidate_every_cached_date_range" computerName="DESKTOP-TJT4MN2" duration="00:00:00.1964812" startTime="2026-11-30T19:06:13.5216579+05:00" endTime="2026-11-30T19:06:13.7439173+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="999c4236-6c6c-4d66-8275-0ade0f1a19dd" />
+    <UnitTestResult executionId="6c6e4856-1249-4d69-b488-dd05e8adf139" testId="ca832ee3-e022-1a9f-0e44-020ac0e6957c" testName="HotelBooking.Tests.ApiTests.Store_rejects_overlapping_save_without_precheck_but_allows_adjacent_and_cancelled" computerName="DESKTOP-TJT4MN2" duration="00:00:00.4875953" startTime="2026-11-30T19:06:10.0191110+05:00" endTime="2026-11-30T19:06:10.4244584+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6c6e4856-1249-4d69-b488-dd05e8adf139" />
+    <UnitTestResult executionId="5292c9aa-70ce-4d82-b358-e0be81dcc1ca" testId="8b66389c-d9f5-fa23-8001-4b4efa1dcca5" testName="HotelBooking.Tests.BookingServiceTests.Accepted_booking_can_be_viewed_by_id" computerName="DESKTOP-TJT4MN2" duration="00:00:00.0481457" startTime="2026-11-30T19:06:10.8534116+05:00" endTime="2026-11-30T19:06:10.8972242+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="5292c9aa-70ce-4d82-b358-e0be81dcc1ca" />
+    <UnitTestResult executionId="ff685e4a-0efc-4651-bb8d-cf3ab8f455e2" testId="b3b38d1c-6df9-841e-c7e7-90bcaaa18694" testName="HotelBooking.Tests.BookingServiceTests.Invalid_dates_save_nothing" computerName="DESKTOP-TJT4MN2" duration="00:00:00.9357517" startTime="2026-11-30T19:06:10.0109904+05:00" endTime="2026-11-30T19:06:10.8499359+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ff685e4a-0efc-4651-bb8d-cf3ab8f455e2" />
+    <UnitTestResult executionId="ddb071be-e641-4db3-8fa7-c3ecf6078dee" testId="9245bfde-7808-8ce9-2280-a79232eda17b" testName="HotelBooking.Tests.ArchitectureTests.Rooms_depends_on_no_other_module" computerName="DESKTOP-TJT4MN2" duration="00:00:01.0496180" startTime="2026-11-30T19:06:10.0187375+05:00" endTime="2026-11-30T19:06:10.9760206+05:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ddb071be-e641-4db3-8fa7-c3ecf6078dee" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="HotelBooking.Tests.ApiTests.Search_returns_200_with_cursor_pagination" storage="d:\hotel-booking\hotelbooking.tests\bin\debug\net10.0\hotelbooking.tests.dll" id="7f7d2cbf-d62f-1698-f743-f66ef3bbbd71">
+      <Execution id="7bd9b56f-0df7-45d3-9ffc-25499f0d1e46" />
+      <TestMethod codeBase="D:\hotel-booking\HotelBooking.Tests\bin\Debug\net10.0\HotelBooking.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="HotelBooking.Tests.ApiTests" name="Search_returns_200_with_cursor_pagination" />
+    </UnitTest>
+    <UnitTest name="HotelBooking.Tests.BookingServiceTests.Invalid_dates_save_nothing" storage="d:\hotel-booking\hotelbooking.tests\bin\debug\net10.0\hotelbooking.tests.dll" id="b3b38d1c-6df9-841e-c7e7-90bcaaa18694">
+      <Execution id="ff685e4a-0efc-4651-bb8d-cf3ab8f455e2" />
+      <TestMethod codeBase="D:\hotel-booking\HotelBooking.Tests\bin\Debug\net10.0\HotelBooking.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="HotelBooking.Tests.BookingServiceTests" name="Invalid_dates_save_nothing" />
+    </UnitTest>
+    <UnitTest name="HotelBooking.Tests.ApiTests.Booking_and_cancellation_invalidate_every_cached_date_range" storage="d:\hotel-booking\hotelbooking.tests\bin\debug\net10.0\hotelbooking.tests.dll" id="d77f972b-33ec-0064-6af1-e79f7af14724">
+      <Execution id="999c4236-6c6c-4d66-8275-0ade0f1a19dd" />
+      <TestMethod codeBase="D:\hotel-booking\HotelBooking.Tests\bin\Debug\net10.0\HotelBooking.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="HotelBooking.Tests.ApiTests" name="Booking_and_cancellation_invalidate_every_cached_date_range" />
+    </UnitTest>
+    <UnitTest name="HotelBooking.Tests.ApiTests.Store_rejects_overlapping_save_without_precheck_but_allows_adjacent_and_cancelled" storage="d:\hotel-booking\hotelbooking.tests\bin\debug\net10.0\hotelbooking.tests.dll" id="ca832ee3-e022-1a9f-0e44-020ac0e6957c">
+      <Execution id="6c6e4856-1249-4d69-b488-dd05e8adf139" />
+      <TestMethod codeBase="D:\hotel-booking\HotelBooking.Tests\bin\Debug\net10.0\HotelBooking.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="HotelBooking.Tests.ApiTests" name="Store_rejects_overlapping_save_without_precheck_but_allows_adjacent_and_cancelled" />
+    </UnitTest>
+    <UnitTest name="HotelBooking.Tests.BookingServiceTests.Cancel_retains_history_and_releases_room" storage="d:\hotel-booking\hotelbooking.tests\bin\debug\net10.0\hotelbooking.tests.dll" id="33fc21f1-f3c6-b134-3228-9888ae1f3e08">
+      <Execution id="6b193f18-2cc7-468a-8439-4b470885a803" />
+      <TestMethod codeBase="D:\hotel-booking\HotelBooking.Tests\bin\Debug\net10.0\HotelBooking.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="HotelBooking.Tests.BookingServiceTests" name="Cancel_retains_history_and_releases_room" />
+    </UnitTest>
+    <UnitTest name="HotelBooking.Tests.BookingServiceTests.Sender_can_be_swapped_without_changing_booking_service" storage="d:\hotel-booking\hotelbooking.tests\bin\debug\net10.0\hotelbooking.tests.dll" id="54ee999a-fc83-a955-4a66-5d1bfeafdfbe">
+      <Execution id="ea55383f-85c5-461c-bc95-9d394b084c2a" />
+      <TestMethod codeBase="D:\hotel-booking\HotelBooking.Tests\bin\Debug\net10.0\HotelBooking.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="HotelBooking.Tests.BookingServiceTests" name="Sender_can_be_swapped_without_changing_booking_service" />
+    </UnitTest>
+    <UnitTest name="HotelBooking.Tests.ArchitectureTests.Reservations_uses_only_public_contracts" storage="d:\hotel-booking\hotelbooking.tests\bin\debug\net10.0\hotelbooking.tests.dll" id="a62923a1-3575-5827-9dfd-82932c36e8f8">
+      <Execution id="67ab557e-96f8-4561-b47b-62dd8a8e5a47" />
+      <TestMethod codeBase="D:\hotel-booking\HotelBooking.Tests\bin\Debug\net10.0\HotelBooking.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="HotelBooking.Tests.ArchitectureTests" name="Reservations_uses_only_public_contracts" />
+    </UnitTest>
+    <UnitTest name="HotelBooking.Tests.ApiTests.Concurrent_requests_accept_one_booking_and_reject_the_other" storage="d:\hotel-booking\hotelbooking.tests\bin\debug\net10.0\hotelbooking.tests.dll" id="c50b9cc2-926f-878e-124f-a51ebdf59292">
+      <Execution id="65488769-916c-4e4b-aac0-151e298fbddc" />
+      <TestMethod codeBase="D:\hotel-booking\HotelBooking.Tests\bin\Debug\net10.0\HotelBooking.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="HotelBooking.Tests.ApiTests" name="Concurrent_requests_accept_one_booking_and_reject_the_other" />
+    </UnitTest>
+    <UnitTest name="HotelBooking.Tests.NotificationTests.Booking_answers_while_sender_is_blocked_and_conflict_adds_no_job" storage="d:\hotel-booking\hotelbooking.tests\bin\debug\net10.0\hotelbooking.tests.dll" id="fff1026f-6398-a053-efec-fdadf325bef9">
+      <Execution id="f2dc4287-7937-44ea-bab0-acf9aaecc102" />
+      <TestMethod codeBase="D:\hotel-booking\HotelBooking.Tests\bin\Debug\net10.0\HotelBooking.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="HotelBooking.Tests.NotificationTests" name="Booking_answers_while_sender_is_blocked_and_conflict_adds_no_job" />
+    </UnitTest>
+    <UnitTest name="HotelBooking.Tests.BookingServiceTests.Notification_failure_keeps_confirmed_booking" storage="d:\hotel-booking\hotelbooking.tests\bin\debug\net10.0\hotelbooking.tests.dll" id="68ddf3b3-9b5d-6633-4dec-16b3747177e9">
+      <Execution id="9b8be20f-ab14-4154-92c1-8458b0d9d65a" />
+      <TestMethod codeBase="D:\hotel-booking\HotelBooking.Tests\bin\Debug\net10.0\HotelBooking.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="HotelBooking.Tests.BookingServiceTests" name="Notification_failure_keeps_confirmed_booking" />
+    </UnitTest>
+    <UnitTest name="HotelBooking.Tests.BookingServiceTests.Empty_hotel_lists_both_rooms" storage="d:\hotel-booking\hotelbooking.tests\bin\debug\net10.0\hotelbooking.tests.dll" id="059c404f-f558-981d-f8a9-3999b38dfad9">
+      <Execution id="1b99c525-33d5-4ad9-af1b-34c323073e36" />
+      <TestMethod codeBase="D:\hotel-booking\HotelBooking.Tests\bin\Debug\net10.0\HotelBooking.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="HotelBooking.Tests.BookingServiceTests" name="Empty_hotel_lists_both_rooms" />
+    </UnitTest>
+    <UnitTest name="HotelBooking.Tests.BookingServiceTests.Checkout_day_can_be_next_checkin" storage="d:\hotel-booking\hotelbooking.tests\bin\debug\net10.0\hotelbooking.tests.dll" id="48d2c720-24f9-abf0-b511-3c3f3b8583a5">
+      <Execution id="ca617948-5679-42ad-b1ca-8b568eb76ea5" />
+      <TestMethod codeBase="D:\hotel-booking\HotelBooking.Tests\bin\Debug\net10.0\HotelBooking.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="HotelBooking.Tests.BookingServiceTests" name="Checkout_day_can_be_next_checkin" />
+    </UnitTest>
+    <UnitTest name="HotelBooking.Tests.ApiTests.Book_returns_201_then_overlap_409" storage="d:\hotel-booking\hotelbooking.tests\bin\debug\net10.0\hotelbooking.tests.dll" id="e05d5c93-298c-2e92-9e57-edd1b3fd74b3">
+      <Execution id="1eb93c14-c8c4-440a-92cc-95a393c55c08" />
+      <TestMethod codeBase="D:\hotel-booking\HotelBooking.Tests\bin\Debug\net10.0\HotelBooking.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="HotelBooking.Tests.ApiTests" name="Book_returns_201_then_overlap_409" />
+    </UnitTest>
+    <UnitTest name="HotelBooking.Tests.ArchitectureTests.Rooms_depends_on_no_other_module" storage="d:\hotel-booking\hotelbooking.tests\bin\debug\net10.0\hotelbooking.tests.dll" id="9245bfde-7808-8ce9-2280-a79232eda17b">
+      <Execution id="ddb071be-e641-4db3-8fa7-c3ecf6078dee" />
+      <TestMethod codeBase="D:\hotel-booking\HotelBooking.Tests\bin\Debug\net10.0\HotelBooking.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="HotelBooking.Tests.ArchitectureTests" name="Rooms_depends_on_no_other_module" />
+    </UnitTest>
+    <UnitTest name="HotelBooking.Tests.ApiTests.Invalid_dates_and_bad_requests_return_400" storage="d:\hotel-booking\hotelbooking.tests\bin\debug\net10.0\hotelbooking.tests.dll" id="ca146d76-43ea-36f7-03f2-9c9d06f61950">
+      <Execution id="68307dc4-9383-442a-9506-81f9a7d36574" />
+      <TestMethod codeBase="D:\hotel-booking\HotelBooking.Tests\bin\Debug\net10.0\HotelBooking.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="HotelBooking.Tests.ApiTests" name="Invalid_dates_and_bad_requests_return_400" />
+    </UnitTest>
+    <UnitTest name="HotelBooking.Tests.BookingServiceTests.Accepted_booking_can_be_viewed_by_id" storage="d:\hotel-booking\hotelbooking.tests\bin\debug\net10.0\hotelbooking.tests.dll" id="8b66389c-d9f5-fa23-8001-4b4efa1dcca5">
+      <Execution id="5292c9aa-70ce-4d82-b358-e0be81dcc1ca" />
+      <TestMethod codeBase="D:\hotel-booking\HotelBooking.Tests\bin\Debug\net10.0\HotelBooking.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="HotelBooking.Tests.BookingServiceTests" name="Accepted_booking_can_be_viewed_by_id" />
+    </UnitTest>
+    <UnitTest name="HotelBooking.Tests.ArchitectureTests.Payments_and_Notifications_do_not_depend_on_Reservations" storage="d:\hotel-booking\hotelbooking.tests\bin\debug\net10.0\hotelbooking.tests.dll" id="8cd5365f-a11e-b438-773e-c7355bdb0ea5">
+      <Execution id="1d061241-c67a-4d87-a224-1df2206b1173" />
+      <TestMethod codeBase="D:\hotel-booking\HotelBooking.Tests\bin\Debug\net10.0\HotelBooking.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="HotelBooking.Tests.ArchitectureTests" name="Payments_and_Notifications_do_not_depend_on_Reservations" />
+    </UnitTest>
+    <UnitTest name="HotelBooking.Tests.BookingServiceTests.Overlapping_booking_is_refused_without_saving" storage="d:\hotel-booking\hotelbooking.tests\bin\debug\net10.0\hotelbooking.tests.dll" id="40430e7d-1c7a-baed-5e1c-1ccc21d6b518">
+      <Execution id="d1784e56-60f3-4c01-b783-fd6d125bd8bf" />
+      <TestMethod codeBase="D:\hotel-booking\HotelBooking.Tests\bin\Debug\net10.0\HotelBooking.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="HotelBooking.Tests.BookingServiceTests" name="Overlapping_booking_is_refused_without_saving" />
+    </UnitTest>
+    <UnitTest name="HotelBooking.Tests.ApiTests.Cancel_returns_204_then_404_and_keeps_history" storage="d:\hotel-booking\hotelbooking.tests\bin\debug\net10.0\hotelbooking.tests.dll" id="f1a21ceb-0f1d-1d99-1370-d66c9fe7f314">
+      <Execution id="71a8832a-3e31-473f-8041-e4bfe1ed8b00" />
+      <TestMethod codeBase="D:\hotel-booking\HotelBooking.Tests\bin\Debug\net10.0\HotelBooking.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="HotelBooking.Tests.ApiTests" name="Cancel_returns_204_then_404_and_keeps_history" />
+    </UnitTest>
+    <UnitTest name="HotelBooking.Tests.NotificationTests.Shutdown_drains_inflight_work_rejects_new_offers_and_failed_send_does_not_kill_worker" storage="d:\hotel-booking\hotelbooking.tests\bin\debug\net10.0\hotelbooking.tests.dll" id="bf1614cd-c352-c13e-df09-7f5976ddee32">
+      <Execution id="ea25f520-18d1-4ffd-8fd5-88129c3efc81" />
+      <TestMethod codeBase="D:\hotel-booking\HotelBooking.Tests\bin\Debug\net10.0\HotelBooking.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="HotelBooking.Tests.NotificationTests" name="Shutdown_drains_inflight_work_rejects_new_offers_and_failed_send_does_not_kill_worker" />
+    </UnitTest>
+    <UnitTest name="HotelBooking.Tests.ApiTests.Cache_reuses_search_expires_and_never_authorizes_booking" storage="d:\hotel-booking\hotelbooking.tests\bin\debug\net10.0\hotelbooking.tests.dll" id="bec019c8-cb19-0457-8301-cf0fefe1fe19">
+      <Execution id="a095b7fb-47ed-4cb7-9fef-965000e6554e" />
+      <TestMethod codeBase="D:\hotel-booking\HotelBooking.Tests\bin\Debug\net10.0\HotelBooking.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="HotelBooking.Tests.ApiTests" name="Cache_reuses_search_expires_and_never_authorizes_booking" />
+    </UnitTest>
+    <UnitTest name="HotelBooking.Tests.NotificationTests.Full_queue_refuses_emails_not_bookings_and_stats_preserves_cache_counters" storage="d:\hotel-booking\hotelbooking.tests\bin\debug\net10.0\hotelbooking.tests.dll" id="5930dadf-1050-0106-7574-a408ba1df400">
+      <Execution id="422a12b7-8726-4d8e-9e45-34d07dec681f" />
+      <TestMethod codeBase="D:\hotel-booking\HotelBooking.Tests\bin\Debug\net10.0\HotelBooking.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="HotelBooking.Tests.NotificationTests" name="Full_queue_refuses_emails_not_bookings_and_stats_preserves_cache_counters" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="8cd5365f-a11e-b438-773e-c7355bdb0ea5" executionId="1d061241-c67a-4d87-a224-1df2206b1173" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="68ddf3b3-9b5d-6633-4dec-16b3747177e9" executionId="9b8be20f-ab14-4154-92c1-8458b0d9d65a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="bf1614cd-c352-c13e-df09-7f5976ddee32" executionId="ea25f520-18d1-4ffd-8fd5-88129c3efc81" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="40430e7d-1c7a-baed-5e1c-1ccc21d6b518" executionId="d1784e56-60f3-4c01-b783-fd6d125bd8bf" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="fff1026f-6398-a053-efec-fdadf325bef9" executionId="f2dc4287-7937-44ea-bab0-acf9aaecc102" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="48d2c720-24f9-abf0-b511-3c3f3b8583a5" executionId="ca617948-5679-42ad-b1ca-8b568eb76ea5" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="33fc21f1-f3c6-b134-3228-9888ae1f3e08" executionId="6b193f18-2cc7-468a-8439-4b470885a803" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="54ee999a-fc83-a955-4a66-5d1bfeafdfbe" executionId="ea55383f-85c5-461c-bc95-9d394b084c2a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="059c404f-f558-981d-f8a9-3999b38dfad9" executionId="1b99c525-33d5-4ad9-af1b-34c323073e36" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="c50b9cc2-926f-878e-124f-a51ebdf59292" executionId="65488769-916c-4e4b-aac0-151e298fbddc" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="7f7d2cbf-d62f-1698-f743-f66ef3bbbd71" executionId="7bd9b56f-0df7-45d3-9ffc-25499f0d1e46" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="bec019c8-cb19-0457-8301-cf0fefe1fe19" executionId="a095b7fb-47ed-4cb7-9fef-965000e6554e" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="ca146d76-43ea-36f7-03f2-9c9d06f61950" executionId="68307dc4-9383-442a-9506-81f9a7d36574" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f1a21ceb-0f1d-1d99-1370-d66c9fe7f314" executionId="71a8832a-3e31-473f-8041-e4bfe1ed8b00" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="5930dadf-1050-0106-7574-a408ba1df400" executionId="422a12b7-8726-4d8e-9e45-34d07dec681f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="a62923a1-3575-5827-9dfd-82932c36e8f8" executionId="67ab557e-96f8-4561-b47b-62dd8a8e5a47" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="e05d5c93-298c-2e92-9e57-edd1b3fd74b3" executionId="1eb93c14-c8c4-440a-92cc-95a393c55c08" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="d77f972b-33ec-0064-6af1-e79f7af14724" executionId="999c4236-6c6c-4d66-8275-0ade0f1a19dd" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="ca832ee3-e022-1a9f-0e44-020ac0e6957c" executionId="6c6e4856-1249-4d69-b488-dd05e8adf139" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="8b66389c-d9f5-fa23-8001-4b4efa1dcca5" executionId="5292c9aa-70ce-4d82-b358-e0be81dcc1ca" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="b3b38d1c-6df9-841e-c7e7-90bcaaa18694" executionId="ff685e4a-0efc-4651-bb8d-cf3ab8f455e2" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="9245bfde-7808-8ce9-2280-a79232eda17b" executionId="ddb071be-e641-4db3-8fa7-c3ecf6078dee" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="22" executed="22" passed="22" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.01] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.15)&#xD;
+[xUnit.net 00:00:01.27]   Discovering: HotelBooking.Tests&#xD;
+[xUnit.net 00:00:01.46]   Discovered:  HotelBooking.Tests&#xD;
+[xUnit.net 00:00:01.55]   Starting:    HotelBooking.Tests&#xD;
+[xUnit.net 00:00:05.88]   Finished:    HotelBooking.Tests&#xD;
+</StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>

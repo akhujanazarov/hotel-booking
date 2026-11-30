@@ -18,4 +18,4 @@ foreach (var method in type.GetMethods().Where(m => m.GetCustomAttributes().Any(
     }
 }
 Console.WriteLine($"Passed: {passed}; Failed: {failed}; Total: {passed + failed}");
-return failed == 0 && passed >= 19 ? 0 : 1;
+return failed == 0 && passed >= 22 ? 0 : 1;

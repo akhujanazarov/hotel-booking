@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using HotelBooking.Reservations;
 using HotelBooking.Rooms;
+using HotelBooking.Notifications;
 
 namespace HotelBooking.Api;
 
@@ -19,11 +20,12 @@ public static class HotelApi
         DateOnly.TryParseExact(value, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) ? date : null;
 
     public static void Map(WebApplication app, IReadOnlyList<Room> rooms, UnitOfWork unitOfWork,
-        Stats stats, AvailabilityCache? cache = null, bool invalidateOnChange = true)
+        Stats stats, AvailabilityCache? cache = null, bool invalidateOnChange = true,
+        Func<NotificationCounts>? notificationCounts = null)
     {
         app.MapGet("/openapi.yaml", () => Results.Text(
             File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "openapi.yaml")), "application/yaml"));
-        app.MapGet("/stats", () => Results.Json(stats.Answer()));
+        app.MapGet("/stats", () => Results.Json(stats.Answer(notificationCounts?.Invoke())));
         app.MapGet("/rooms/availability", (string? checkIn, string? checkOut, string? limit, string? after) =>
         {
             if (ParseDate(checkIn) is not { } start || ParseDate(checkOut) is not { } end)

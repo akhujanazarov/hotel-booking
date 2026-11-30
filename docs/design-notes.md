@@ -84,6 +84,18 @@ The pre-check can be correct twice before either INSERT. PostgreSQL sequence IDs
 An in-process Save lock can guard a list only within that process. Database guard-row locking makes the second session wait and then re-read; optimistic version checking makes a stale claimant roll back and re-read. The final partial exclusion constraint protects INSERT and UPDATE for every writer. Only SQLSTATE 23P01 on reservations_no_overlap becomes OverlapRejectedException/Unavailable/409; unrelated errors remain errors. A rejected save never reaches the confirmation sender.
 
 ## After
-19 standard tests passed, including simultaneous API booking and bypassing the pre-check. The normal nine-line demo is unchanged; --race now leaves exactly one Confirmed reservation. Live evidence and measured guard wait are in interleaving.md. Existing hotel schema was migrated without deleting rows; fresh installations get the same rule through init.sql. Failed ID allocations may leave sequence gaps. ADR-003 records the costs and future review conditions; P10 is not started.
+19 standard tests passed, including simultaneous API booking and bypassing the pre-check. The normal nine-line demo is unchanged; --race now leaves exactly one Confirmed reservation. Live evidence and measured guard wait are in interleaving.md. Existing hotel schema was migrated without deleting rows; fresh installations get the same rule through init.sql. Failed ID allocations may leave sequence gaps. ADR-003 records the costs and future review conditions; this was the state at the end of P09.
 
 The database experiment also exposed an exclusion-index deadlock (40P01) under a forced simultaneous insert. The web unit of work retries that known-aborted operation with a fresh context, bounded to three total attempts and repeating the entire decision. It does not retry connection failures or unknown commit outcomes. This handles observed contention without falsely reporting every database error as Unavailable.
+# P10 design notes
+
+The notification is one stage caused by a request, but not owned by the request's lifetime. It needs an explicit backlog limit. Capacity 10 and one worker are the default, with non-waiting counted refusals. PostgreSQL remains responsible for the booking rule.
+
+- Actor: no room-state ownership is required for sending an email; it cannot replace the database invariant across writers.
+- Reactive stream: no multi-stage flow needing an operator pipeline.
+- Fork-join: the booking must not wait to join the notification result.
+- Structured concurrency per request: email must outlive that request; workers belong to the app lifetime.
+- STM: no multi-value in-memory business transaction; it cannot roll back an external email.
+- Kept: bounded queue with a worker, because it separates one slow stage and defines overload. Limit: process death loses memory jobs; graceful drain is not durability.
+
+Implementation and consequences: [ADR-004](adr-004-notification-concurrency.md). Observations and reproduction: [queue trace](queue-trace.md).
