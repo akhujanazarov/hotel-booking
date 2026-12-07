@@ -4,8 +4,14 @@ namespace HotelBooking.Rooms.Internal;
 
 public sealed class RoomRow
 {
-    public required string Number { get; set; }
-    public required string Type { get; set; }
+    public required string Number
+    {
+        get; set;
+    }
+    public required string Type
+    {
+        get; set;
+    }
 }
 
 public sealed class RoomsDb(DbContextOptions<RoomsDb> options) : DbContext(options)

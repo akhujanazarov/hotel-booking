@@ -77,18 +77,31 @@ if (!args.Any(a => a is "--demo" or "--race" or "--verify"))
     static bool IsDeadlock(Exception error)
     {
         for (Exception? current = error; current is not null; current = current.InnerException)
-            if (current is PostgresException { SqlState: "40P01" }) return true;
+            if (current is PostgresException { SqlState: "40P01" })
+                return true;
         return false;
+    }
+    var replicaConnection = Environment.GetEnvironmentVariable("HOTEL_REPLICA_CONNECTION")
+        ?? $"Host=localhost;Port={Environment.GetEnvironmentVariable("HOTEL_REPLICA_PORT") ?? "5433"};Database=hotel;Username=hotel;Password=hotel;Timeout=2;Command Timeout=2";
+    var replicaOptions = new DbContextOptionsBuilder<ReservationsDb>().UseNpgsql(replicaConnection).Options;
+    IResult ReadReplica(Func<BookingService, IIdempotencyStore, IResult> action)
+    {
+        using var db = new ReservationsDb(replicaOptions);
+        var store = new CountingReservationStore(new PostgresReservationStore(db, apiRooms), stats);
+        return action(new BookingService(new InMemoryRoomCatalog(apiRooms), store, sender), new PostgresIdempotencyStore(db));
     }
     HotelApi.Map(app, apiRooms, Work, stats, cache,
         invalidateOnChange: Environment.GetEnvironmentVariable("HOTEL_INVALIDATE") != "0",
-        notificationCounts: notifications.Counts);
+        notificationCounts: notifications.Counts, replicaWork: ReadReplica);
     var port = Environment.GetEnvironmentVariable("HOTEL_PORT") ?? "5080";
     // Local measurement harness only: a graceful stop without a platform-specific console signal.
     // No HTTP shutdown endpoint is exposed.
     if (args.Contains("--stop-on-stdin"))
         _ = Task.Run(() => { if (Console.ReadLine() == "stop") app.Lifetime.StopApplication(); });
-    try { await app.RunAsync(Environment.GetEnvironmentVariable("HOTEL_URL") ?? $"http://localhost:{port}"); }
+    try
+    {
+        await app.RunAsync(Environment.GetEnvironmentVariable("HOTEL_URL") ?? $"http://localhost:{port}");
+    }
     finally
     {
         // RunAsync has stopped accepting HTTP work and waited for active requests first.
@@ -138,7 +151,8 @@ if (args.Contains("--verify"))
 {
     static void Check(bool condition, string message)
     {
-        if (!condition) throw new InvalidOperationException(message);
+        if (!condition)
+            throw new InvalidOperationException(message);
         Console.Error.WriteLine($"PASS: {message}");
     }
     var proofStore = new InMemoryReservationStore();

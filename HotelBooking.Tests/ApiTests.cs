@@ -21,7 +21,14 @@ public class ApiTests
 {
     private const string Search = "/rooms/availability?checkIn=2026-11-12&checkOut=2026-11-14";
     private static object Booking(string room = "R7", string start = "2026-11-12", string end = "2026-11-14") =>
-        new { guestName = "Maya", guestEmail = "maya@example.test", room, checkIn = start, checkOut = end };
+        new
+        {
+            guestName = "Maya",
+            guestEmail = "maya@example.test",
+            room,
+            checkIn = start,
+            checkOut = end
+        };
 
     [Fact]
     public async Task Search_returns_200_with_cursor_pagination()
@@ -65,7 +72,10 @@ public class ApiTests
             Assert.Equal(HttpStatusCode.BadRequest, (await host.Client.PostAsJsonAsync("/reservations", bad)).StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, (await host.Client.PostAsync("/reservations",
             new StringContent("{", Encoding.UTF8, "application/json"))).StatusCode);
-        Assert.Equal(HttpStatusCode.BadRequest, (await host.Client.PostAsJsonAsync("/reservations", new { guestName = "Maya" })).StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, (await host.Client.PostAsJsonAsync("/reservations", new
+        {
+            guestName = "Maya"
+        })).StatusCode);
         var unknown = await host.Client.PostAsJsonAsync("/reservations", Booking(room: "R99"));
         using var problem = await Json(unknown);
         Assert.Equal("UnknownRoom", problem.RootElement.GetProperty("title").GetString());
@@ -180,7 +190,11 @@ public class ApiTests
             await app.StartAsync();
             return new(app, app.GetTestClient(), store, kv);
         }
-        public async ValueTask DisposeAsync() { client.Dispose(); await app.DisposeAsync(); }
+        public async ValueTask DisposeAsync()
+        {
+            client.Dispose();
+            await app.DisposeAsync();
+        }
     }
 
     [Fact]
@@ -193,8 +207,10 @@ public class ApiTests
         using var second = new HttpRequestMessage(HttpMethod.Post, "/reservations") { Content = JsonContent.Create(Booking()) };
         second.Headers.Add("Idempotency-Key", "maya-booking-1");
         var two = await host.Client.SendAsync(second);
-        Assert.Equal(HttpStatusCode.Created, one.StatusCode); Assert.Equal(HttpStatusCode.Created, two.StatusCode);
-        using var oneJson = await Json(one); using var twoJson = await Json(two);
+        Assert.Equal(HttpStatusCode.Created, one.StatusCode);
+        Assert.Equal(HttpStatusCode.Created, two.StatusCode);
+        using var oneJson = await Json(one);
+        using var twoJson = await Json(two);
         Assert.Equal(oneJson.RootElement.GetProperty("id").GetString(), twoJson.RootElement.GetProperty("id").GetString());
         Assert.Equal(1, host.Store.Count);
         using var changed = new HttpRequestMessage(HttpMethod.Post, "/reservations") { Content = JsonContent.Create(Booking(room: "R8")) };
@@ -219,7 +235,12 @@ public class ApiTests
     public async Task Simultaneous_retries_with_one_key_make_one_booking()
     {
         await using var host = await Fixture.Start(slowStepMs: 100);
-        Task<HttpResponseMessage> Send() { var request = new HttpRequestMessage(HttpMethod.Post, "/reservations") { Content = JsonContent.Create(Booking()) }; request.Headers.Add("Idempotency-Key", "same-at-once"); return host.Client.SendAsync(request); }
+        Task<HttpResponseMessage> Send()
+        {
+            var request = new HttpRequestMessage(HttpMethod.Post, "/reservations") { Content = JsonContent.Create(Booking()) };
+            request.Headers.Add("Idempotency-Key", "same-at-once");
+            return host.Client.SendAsync(request);
+        }
         var responses = await Task.WhenAll(Send(), Send());
         Assert.All(responses, response => Assert.Equal(HttpStatusCode.Created, response.StatusCode));
         Assert.Equal(1, host.Store.Count);
@@ -228,16 +249,22 @@ public class ApiTests
     [Fact]
     public void Retry_stops_at_deadline_and_counts_attempt_time()
     {
-        var attempts = 0; var slept = 0; long clock = 0;
+        var attempts = 0;
+        var slept = 0;
+        long clock = 0;
         Assert.Throws<InvalidOperationException>(() => Retry.WithBackoff<string>(
             () => { attempts++; throw new InvalidOperationException("down"); }, 1000,
             ceiling => ceiling, ms => { slept += ms; clock += ms; }, () => clock));
-        Assert.Equal(4, attempts); Assert.Equal(700, slept);
-        attempts = 0; slept = 0; clock = 0;
+        Assert.Equal(4, attempts);
+        Assert.Equal(700, slept);
+        attempts = 0;
+        slept = 0;
+        clock = 0;
         Assert.Throws<InvalidOperationException>(() => Retry.WithBackoff<string>(
             () => { attempts++; clock += 300; throw new InvalidOperationException("down"); }, 1000,
             ceiling => ceiling, ms => { slept += ms; clock += ms; }, () => clock));
-        Assert.Equal(3, attempts); Assert.Equal(300, slept);
+        Assert.Equal(3, attempts);
+        Assert.Equal(300, slept);
     }
 
     private sealed class FakeKeyValueStore : IKeyValueStore

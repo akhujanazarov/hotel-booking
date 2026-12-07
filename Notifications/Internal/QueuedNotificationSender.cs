@@ -35,24 +35,32 @@ public sealed class QueuedNotificationSender : INotificationSender, IAsyncDispos
     {
         lock (gate)
         {
-            if (!closed && jobs.Writer.TryWrite(confirmation)) { accepted++; queued++; }
-            else rejected++;
+            if (!closed && jobs.Writer.TryWrite(confirmation))
+            {
+                accepted++;
+                queued++;
+            }
+            else
+                rejected++;
         }
     }
 
     public NotificationCounts Counts()
     {
-        lock (gate) return new(accepted, rejected, completed, queued);
+        lock (gate)
+            return new(accepted, rejected, completed, queued);
     }
 
     public Task CloseAsync(bool drain = true)
     {
         lock (gate)
         {
-            if (closeTask is not null) return closeTask;
+            if (closeTask is not null)
+                return closeTask;
             closed = true; // Stop accepting first, including concurrent offers during shutdown.
             jobs.Writer.TryComplete();
-            if (!drain) stopping.Cancel();
+            if (!drain)
+                stopping.Cancel();
             return closeTask = Task.WhenAll(workers);
         }
     }
@@ -66,14 +74,17 @@ public sealed class QueuedNotificationSender : INotificationSender, IAsyncDispos
                 Confirmation confirmation;
                 lock (gate)
                 {
-                    if (stopping.IsCancellationRequested) return;
-                    if (!jobs.Reader.TryRead(out confirmation!)) continue;
+                    if (stopping.IsCancellationRequested)
+                        return;
+                    if (!jobs.Reader.TryRead(out confirmation!))
+                        continue;
                     queued--;
                 }
                 try
                 {
                     sender.SendConfirmation(confirmation);
-                    lock (gate) completed++;
+                    lock (gate)
+                        completed++;
                 }
                 catch (Exception)
                 {

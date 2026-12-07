@@ -4,11 +4,11 @@
     <Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><RootNamespace>HotelBooking</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Remove="HotelBooking.Tests/**/*.cs;tools/**/*.cs" />
-    <Content Remove="HotelBooking.Tests/**;tools/**" />
+    <Compile Remove="HotelBooking.Tests/**/*.cs" />
+    <Content Remove="HotelBooking.Tests/**" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
     <PackageReference Include="StackExchange.Redis" Version="2.7.27" />
-    <Content Include="docs/openapi.yaml" Link="openapi.yaml" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Api/openapi.yaml" Link="openapi.yaml" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
 

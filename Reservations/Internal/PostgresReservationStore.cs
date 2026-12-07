@@ -6,21 +6,54 @@ namespace HotelBooking.Reservations.Internal;
 
 public sealed class ReservationRow
 {
-    public required string Id { get; set; }
-    public required string GuestName { get; set; }
-    public required string GuestEmail { get; set; }
-    public required string Room { get; set; }
-    public DateOnly CheckIn { get; set; }
-    public DateOnly CheckOut { get; set; }
-    public required string Status { get; set; }
+    public required string Id
+    {
+        get; set;
+    }
+    public required string GuestName
+    {
+        get; set;
+    }
+    public required string GuestEmail
+    {
+        get; set;
+    }
+    public required string Room
+    {
+        get; set;
+    }
+    public DateOnly CheckIn
+    {
+        get; set;
+    }
+    public DateOnly CheckOut
+    {
+        get; set;
+    }
+    public required string Status
+    {
+        get; set;
+    }
 }
 
 public sealed class IdempotencyKeyRow
 {
-    public required string Key { get; set; }
-    public required string RequestHash { get; set; }
-    public required string ReservationId { get; set; }
-    public DateTimeOffset CreatedAt { get; set; }
+    public required string Key
+    {
+        get; set;
+    }
+    public required string RequestHash
+    {
+        get; set;
+    }
+    public required string ReservationId
+    {
+        get; set;
+    }
+    public DateTimeOffset CreatedAt
+    {
+        get; set;
+    }
 }
 
 public sealed class ReservationsDb(DbContextOptions<ReservationsDb> options) : DbContext(options)
@@ -57,7 +90,9 @@ public sealed class PostgresIdempotencyStore(ReservationsDb db) : IIdempotencySt
         ? new(row.RequestHash, row.ReservationId) : null;
     public void Save(string key, IdempotencyRecord record) => db.IdempotencyKeys.Add(new IdempotencyKeyRow
     {
-        Key = key, RequestHash = record.RequestHash, ReservationId = record.ReservationId,
+        Key = key,
+        RequestHash = record.RequestHash,
+        ReservationId = record.ReservationId,
         CreatedAt = DateTimeOffset.UtcNow
     });
 }
@@ -76,14 +111,21 @@ public sealed class PostgresReservationStore(ReservationsDb db, IReadOnlyList<Ro
     {
         db.Reservations.Add(new ReservationRow
         {
-            Id = reservation.Id, GuestName = reservation.Guest.Name, GuestEmail = reservation.Guest.Email,
-            Room = reservation.Room.Number, CheckIn = reservation.Stay.CheckIn,
-            CheckOut = reservation.Stay.CheckOut, Status = reservation.Status.ToString()
+            Id = reservation.Id,
+            GuestName = reservation.Guest.Name,
+            GuestEmail = reservation.Guest.Email,
+            Room = reservation.Room.Number,
+            CheckIn = reservation.Stay.CheckIn,
+            CheckOut = reservation.Stay.CheckOut,
+            Status = reservation.Status.ToString()
         });
         // The exclusion constraint checks all writers, including other app instances and direct SQL.
-        try { db.SaveChanges(); }
+        try
+        {
+            db.SaveChanges();
+        }
         catch (DbUpdateException error) when (error.InnerException is PostgresException
-            { SqlState: "23P01", ConstraintName: "reservations_no_overlap" })
+        { SqlState: "23P01", ConstraintName: "reservations_no_overlap" })
         {
             // Do not retry the rejected INSERT during the unit-of-work flush.
             db.ChangeTracker.Clear();
@@ -93,19 +135,23 @@ public sealed class PostgresReservationStore(ReservationsDb db, IReadOnlyList<Ro
 
     public Reservation? Find(string id)
     {
-        if (loaded.TryGetValue(id, out var existing)) return existing.Reservation;
+        if (loaded.TryGetValue(id, out var existing))
+            return existing.Reservation;
         var row = db.Reservations.Find(id);
-        if (row is null) return null;
+        if (row is null)
+            return null;
         var reservation = new Reservation(row.Id, new(row.GuestName, row.GuestEmail),
             rooms.First(r => r.Number == row.Room), new(row.CheckIn, row.CheckOut));
-        if (row.Status == "Cancelled") reservation.Cancel();
+        if (row.Status == "Cancelled")
+            reservation.Cancel();
         loaded.Add(id, (row, reservation));
         return reservation;
     }
 
     public void SaveChanges()
     {
-        foreach (var (row, reservation) in loaded.Values) row.Status = reservation.Status.ToString();
+        foreach (var (row, reservation) in loaded.Values)
+            row.Status = reservation.Status.ToString();
         db.SaveChanges();
     }
 

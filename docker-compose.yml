@@ -1,6 +1,7 @@
 services:
   db:
     image: postgres:18
+    command: ["postgres", "-c", "wal_level=replica", "-c", "max_wal_senders=5", "-c", "max_replication_slots=5", "-c", "hba_file=/etc/postgresql/hotel-pg_hba.conf"]
     environment:
       POSTGRES_DB: hotel
       POSTGRES_USER: hotel
@@ -9,12 +10,34 @@ services:
       - "127.0.0.1:${HOTEL_DB_PORT:-5432}:5432"
     volumes:
       - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./db/pg_hba.conf:/etc/postgresql/hotel-pg_hba.conf:ro
       - hotel-data:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U hotel -d hotel"]
       interval: 3s
       timeout: 3s
       retries: 20
+  replica:
+    image: postgres:18
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: hotel
+      PGDATA: /var/lib/postgresql/18/docker
+    entrypoint: ["/bin/bash", "-ec"]
+    command:
+      - |
+        if [ ! -s "$$PGDATA/PG_VERSION" ]; then
+          mkdir -p "$$PGDATA"
+          chown postgres:postgres "$$PGDATA"
+          su postgres -s /bin/sh -c 'pg_basebackup -h db -U hotel -D "$$PGDATA" -R -X stream'
+        fi
+        exec docker-entrypoint.sh postgres
+    ports:
+      - "127.0.0.1:${HOTEL_REPLICA_PORT:-5433}:5432"
+    volumes:
+      - hotel-replica-data:/var/lib/postgresql
   cache:
     image: redis:8-alpine
     ports:
@@ -26,3 +49,4 @@ services:
       retries: 20
 volumes:
   hotel-data:
+  hotel-replica-data:

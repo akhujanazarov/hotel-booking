@@ -50,6 +50,14 @@ paths:
             application/problem+json:
               schema: {$ref: '#/components/schemas/Problem'}
   /reservations/{id}:
+    get:
+      operationId: getReservation
+      summary: Read a reservation from the replica or primary after a recent write
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: string}}
+      responses:
+        '200': {description: Reservation found}
+        '404': {description: Reservation not found}
     delete:
       operationId: cancelReservation
       summary: Retain booking as Cancelled and invalidate search cache

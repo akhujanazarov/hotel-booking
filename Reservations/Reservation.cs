@@ -1,6 +1,7 @@
 using HotelBooking.Rooms;
 using HotelBooking.Notifications;
 namespace HotelBooking.Reservations;
+
 public class Reservation(string id, Guest guest, Room room, DateRange stay)
 {
     public string Id { get; } = id;
@@ -11,7 +12,8 @@ public class Reservation(string id, Guest guest, Room room, DateRange stay)
     public bool Blocks(Room requestedRoom, DateRange requestedStay) => Status == ReservationStatus.Confirmed && Room == requestedRoom && Stay.Overlaps(requestedStay);
     public bool Cancel()
     {
-        if (Status == ReservationStatus.Cancelled) return false;
+        if (Status == ReservationStatus.Cancelled)
+            return false;
         Status = ReservationStatus.Cancelled;
         return true;
     }

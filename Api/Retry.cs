@@ -21,12 +21,17 @@ public static class Retry
         var ceiling = BaseMs;
         while (true)
         {
-            try { return operation(); }
+            try
+            {
+                return operation();
+            }
             catch
             {
                 var pause = wait(ceiling);
-                if (pause < 0 || pause > ceiling) throw new ArgumentOutOfRangeException(nameof(wait));
-                if (now() - start + pause > deadlineMs) throw;
+                if (pause < 0 || pause > ceiling)
+                    throw new ArgumentOutOfRangeException(nameof(wait));
+                if (now() - start + pause > deadlineMs)
+                    throw;
                 sleep(pause);
                 ceiling = Math.Min(ceiling * 2, CeilingMs);
             }

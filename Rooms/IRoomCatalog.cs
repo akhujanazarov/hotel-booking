@@ -1,3 +1,7 @@
 
 namespace HotelBooking.Rooms;
-public interface IRoomCatalog { IReadOnlyList<Room> All(); }
+
+public interface IRoomCatalog
+{
+    IReadOnlyList<Room> All();
+}

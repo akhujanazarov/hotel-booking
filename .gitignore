@@ -4,3 +4,6 @@ obj/
 *.user
 docs/live-api.log
 .env
+.cleanup-backups/
+study-work/
+~$*.docx

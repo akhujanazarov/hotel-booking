@@ -21,8 +21,11 @@ public class NotificationTests
 {
     private static object Booking(int night, string room = "R7") => new
     {
-        guestName = "Queue lab", guestEmail = "queue@example.test", room,
-        checkIn = $"2026-12-{night:00}", checkOut = $"2026-12-{night + 1:00}"
+        guestName = "Queue lab",
+        guestEmail = "queue@example.test",
+        room,
+        checkIn = $"2026-12-{night:00}",
+        checkOut = $"2026-12-{night + 1:00}"
     };
 
     [Fact]
@@ -89,7 +92,8 @@ public class NotificationTests
         }
         await using (var queue = new QueuedNotificationSender(new ThrowOnceSender(), capacity: 2))
         {
-            queue.SendConfirmation(Job); queue.SendConfirmation(Job);
+            queue.SendConfirmation(Job);
+            queue.SendConfirmation(Job);
             await queue.CloseAsync().WaitAsync(TimeSpan.FromSeconds(5));
             Assert.Equal(new(2, 0, 1, 0), queue.Counts()); // Failure remains visible, no fake completion.
         }
@@ -98,7 +102,8 @@ public class NotificationTests
         {
             queue.SendConfirmation(Job);
             await abandonedMail.Started.Task.WaitAsync(TimeSpan.FromSeconds(5));
-            queue.SendConfirmation(Job); queue.SendConfirmation(Job);
+            queue.SendConfirmation(Job);
+            queue.SendConfirmation(Job);
             var close = queue.CloseAsync(drain: false);
             abandonedMail.Release();
             await close.WaitAsync(TimeSpan.FromSeconds(5));
@@ -116,27 +121,37 @@ public class NotificationTests
         public void SendConfirmation(Confirmation job)
         {
             Started.TrySetResult();
-            if (!release.Wait(TimeSpan.FromSeconds(10))) throw new TimeoutException("Test gate was not released");
+            if (!release.Wait(TimeSpan.FromSeconds(10)))
+                throw new TimeoutException("Test gate was not released");
         }
         public void Release() => release.Set();
-        public void Dispose() { release.Set(); release.Dispose(); }
+        public void Dispose()
+        {
+            release.Set();
+            release.Dispose();
+        }
     }
     private sealed class ThrowOnceSender : INotificationSender
     {
         private int calls;
         public void SendConfirmation(Confirmation job)
-        { if (Interlocked.Increment(ref calls) == 1) throw new InvalidOperationException("Simulated mail failure"); }
+        {
+            if (Interlocked.Increment(ref calls) == 1)
+                throw new InvalidOperationException("Simulated mail failure");
+        }
     }
     private static async Task<WebApplication> Start(QueuedNotificationSender queue)
     {
         var builder = WebApplication.CreateBuilder();
-        builder.Logging.ClearProviders(); builder.WebHost.UseTestServer();
+        builder.Logging.ClearProviders();
+        builder.WebHost.UseTestServer();
         var app = builder.Build();
         Room[] rooms = [new("R7", "Standard"), new("R8", "Deluxe")];
         var store = new InMemoryReservationStore();
         var keys = new InMemoryIdempotencyStore();
         IResult Work(Func<BookingService, IIdempotencyStore, IResult> action) => action(new(new InMemoryRoomCatalog(rooms), store, queue), keys);
         HotelApi.Map(app, rooms, Work, new(), notificationCounts: queue.Counts);
-        await app.StartAsync(); return app;
+        await app.StartAsync();
+        return app;
     }
 }
